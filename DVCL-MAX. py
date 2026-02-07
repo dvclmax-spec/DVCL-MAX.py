@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+import os
+import subprocess
+import sys
+import time
+
+# =============================
+# UTILIDADES
+# =============================
+
+def clear():
+    os.system("clear")
+
+def pause():
+    input("\nPressione ENTER para continuar...")
+
+def run(cmd):
+    subprocess.run(cmd, shell=True)
+
+def confirm():
+    print("\n⚠️ AVISO LEGAL")
+    print("Esta ação deve ser executada APENAS em ambientes autorizados.")
+    print("Exemplos: localhost, máquinas de laboratório, DVWA, Metasploitable.")
+    resp = input("Você confirma que tem autorização? (s/N): ").lower()
+    return resp == "s"
+
+# =============================
+# ARTE
+# =============================
+
+ART = r"""
+╔════════════════════════════════════════════╗
+║        DOCTOR VALEYARD – SECURITY LAB      ║
+║        Painel Educacional Ético            ║
+╚════════════════════════════════════════════╝
+"""
+
+# =============================
+# SETUP
+# =============================
+
+def setup():
+    clear()
+    print("🔧 Verificando ambiente...")
+    time.sleep(1)
+    run("pkg install -y python nmap hydra sqlmap nikto tshark john hashcat recon-ng")
+    print("✅ Ambiente pronto.")
+    pause()
+
+# =============================
+# FERRAMENTAS
+# =============================
+
+def nmap_scan():
+    clear()
+    print("🔎 NMAP – SCANNER DE PORTAS E SERVIÇOS\n")
+    print("O que essa ferramenta faz:")
+    print("- Descobre portas abertas")
+    print("- Identifica serviços e versões")
+    print("- Base do reconhecimento (Recon)\n")
+
+    if not confirm():
+        return
+
+    alvo = input("\nDigite o alvo (ex: 127.0.0.1): ")
+    print("\nExecutando scan real...\n")
+    run(f"nmap -sV {alvo}")
+    pause()
+
+def sqlmap_test():
+    clear()
+    print("🧪 SQLMAP – TESTE DE SQL INJECTION\n")
+    print("O que essa ferramenta faz:")
+    print("- Detecta SQL Injection")
+    print("- Enumera bancos e tabelas")
+    print("- Usada apenas em aplicações vulneráveis\n")
+
+    if not confirm():
+        return
+
+    url = input("\nDigite a URL vulnerável (ex: http://127.0.0.1/dvwa/vuln.php?id=1): ")
+    print("\nExecutando teste real...\n")
+    run(f"sqlmap -u \"{url}\" --batch --dbs")
+    pause()
+
+def hydra_test():
+    clear()
+    print("🔐 HYDRA – TESTE DE FORÇA DE SENHA\n")
+    print("O que essa ferramenta faz:")
+    print("- Testa força de senhas")
+    print("- Simula ataque de dicionário")
+    print("- Usar SOMENTE em serviços de laboratório\n")
+
+    if not confirm():
+        return
+
+    service = input("Serviço (ssh/ftp/http): ")
+    alvo = input("IP do alvo: ")
+    usuario = input("Usuário: ")
+    wordlist = input("Wordlist (ex: wordlist.txt): ")
+
+    print("\nExecutando brute-force real...\n")
+    run(f"hydra -l {usuario} -P {wordlist} {service}://{alvo}")
+    pause()
+
+def nikto_scan():
+    clear()
+    print("🌐 NIKTO – SCANNER DE VULNERABILIDADES WEB\n")
+    print("O que essa ferramenta faz:")
+    print("- Identifica falhas comuns em servidores web")
+    print("- Headers inseguros")
+    print("- Arquivos expostos\n")
+
+    if not confirm():
+        return
+
+    alvo = input("Digite o site ou IP (ex: http://127.0.0.1): ")
+    print("\nExecutando scan real...\n")
+    run(f"nikto -h {alvo}")
+    pause()
+
+def john_crack():
+    clear()
+    print("🔑 JOHN THE RIPPER – QUEBRA DE HASH OFFLINE\n")
+    print("O que essa ferramenta faz:")
+    print("- Quebra hashes de senha")
+    print("- Usado para auditoria e recuperação\n")
+
+    if not confirm():
+        return
+
+    arquivo = input("Arquivo de hashes (ex: hashes.txt): ")
+    print("\nExecutando cracking real...\n")
+    run(f"john {arquivo}")
+    pause()
+
+def hashcat_crack():
+    clear()
+    print("⚙️ HASHCAT – CRACKING AVANÇADO\n")
+    print("O que essa ferramenta faz:")
+    print("- Ataque a hashes com CPU/GPU")
+    print("- Teste de robustez de senha\n")
+
+    if not confirm():
+        return
+
+    modo = input("Modo do hash (ex: 0 para MD5): ")
+    hashfile = input("Arquivo de hash: ")
+    wordlist = input("Wordlist: ")
+
+    print("\nExecutando hashcat real...\n")
+    run(f"hashcat -m {modo} {hashfile} {wordlist}")
+    pause()
+
+def reconng_osint():
+    clear()
+    print("🕵️ RECON-NG – OSINT FRAMEWORK\n")
+    print("O que essa ferramenta faz:")
+    print("- Coleta informações públicas")
+    print("- DNS, domínios, e-mails")
+    print("- Reconhecimento passivo\n")
+
+    if not confirm():
+        return
+
+    print("\nIniciando Recon-ng...\n")
+    run("recon-ng")
+    pause()
+
+# =============================
+# MENU
+# =============================
+
+def menu():
+    clear()
+    print(ART)
+    print("1. Nmap – Scan de portas")
+    print("2. Sqlmap – SQL Injection")
+    print("3. Hydra – Teste de senha")
+    print("4. Nikto – Scan Web")
+    print("5. John – Cracking offline")
+    print("6. Hashcat – Cracking avançado")
+    print("7. Recon-ng – OSINT")
+    print("0. Sair")
+    return input("\nEscolha uma opção: ")
+
+# =============================
+# MAIN
+# =============================
+
+def main():
+    setup()
+    while True:
+        opcao = menu()
+
+        if opcao == "1":
+            nmap_scan()
+        elif opcao == "2":
+            sqlmap_test()
+        elif opcao == "3":
+            hydra_test()
+        elif opcao == "4":
+            nikto_scan()
+        elif opcao == "5":
+            john_crack()
+        elif opcao == "6":
+            hashcat_crack()
+        elif opcao == "7":
+            reconng_osint()
+        elif opcao == "0":
+            clear()
+            print("Encerrando painel. Estude com ética.")
+            sys.exit()
+        else:
+            print("Opção inválida.")
+            time.sleep(1)
+
+if __name__ == "__main__":
+    main()
